@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Точка роста</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#17231c}
+main{max-width:480px;margin:auto;padding:20px 16px 90px}
+h1{color:#0f8a47;font-size:28px}
+select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #cfe3d6}
+select{width:100%;margin:4px 0 12px;background:#fff}
+button{background:#0f8a47;color:#fff;border:0;cursor:pointer}
+button:disabled{background:#8fbfa3}
+.item{border:1px solid #cfe3d6;border-radius:12px;padding:12px;margin:10px 0}
+.item p{margin:4px 0 10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #cfe3d6}
+nav button{flex:1;background:none;color:#667;font-size:12px;padding:16px 2px;border-radius:0}
+nav button.on{color:#0f8a47;font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+// Демонстрационные данные
+const cities=["Астана","Алматы","Шымкент","Караганда","Актобе"];
+const jobs=["Программист","Дизайнер","Маркетолог","Инженер"];
+const tabs=["Главная","Карта","Возможности","Специалисты","Профиль"];
+let tab="Главная",city=cities[0],job=jobs[0],done=[];
+
+const offers=()=>[["Стажировка","Цифровая студия"],["Мини-задание","Местный бизнес"],["Вакансия","ИТ-компания"]];
+const card=(title,text,btn)=>`<div class="item"><b>${title}</b><p>${text}</p>${btn?action(btn,title):""}</div>`;
+function action(label,title){
+  const key=label+": "+title+", "+job+", "+city;
+  return done.includes(key)?`<button disabled>Отправлено</button>`:`<button data-key="${key}">${label}</button>`;
+}
+const select=(id,list,value)=>`<select id="${id}">${list.map(x=>`<option ${x===value?"selected":""}>${x}</option>`).join("")}</select>`;
+
+const pages={
+  "Главная":()=>`<h1>Расти там, где ты живёшь</h1>
+    <p>Работа, стажировки, мини-задания и встречи со специалистами твоего города.</p>
+    <label>Мой город${select("city",cities,city)}</label>
+    <label>Кем хочешь стать?${select("job",jobs,job)}</label>
+    <button data-go="Возможности">Найти возможности</button>
+    <h2>Истории успеха</h2>${card("Айгерим, дизайнер","Начала с мини-задания и осталась в местной студии. (пример)")}`,
+  "Карта":()=>`<h1>Карта: ${city}</h1>
+    <iframe title="Карта" width="100%" height="380" style="border:0" src="https://maps.google.com/maps?q=${encodeURIComponent("компании "+city)}&output=embed"></iframe>`,
+  "Возможности":()=>`<h1>${job}: ${city}</h1>`+offers().map(o=>card(o[0],o[1],"Откликнуться")).join(""),
+  "Специалисты":()=>`<h1>Специалисты</h1>`+["Данияр","Алия"].map(n=>card(n,job+", встреча 20 минут (пример)","Записаться")).join(""),
+  "Профиль":()=>`<h1>Мой прогресс</h1><p>${city}, цель: ${job}</p><p>Действий: ${done.length}</p>`+done.map(d=>card(d,"")).join("")
+};
+
+function render(){
+  app.innerHTML=pages[tab]();
+  nav.innerHTML=tabs.map(t=>`<button class="${t===tab?"on":""}" data-go="${t}">${t}</button>`).join("");
+}
+document.addEventListener("click",e=>{
+  const d=e.target.dataset;
+  if(d.go)tab=d.go;
+  else if(d.key)done.push(d.key);
+  else return;
+  render();
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="city")city=e.target.value;
+  if(e.target.id==="job")job=e.target.value;
+});
+render();
+</script>
+</body>
+</html>
